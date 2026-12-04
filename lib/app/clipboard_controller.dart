@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 
 import '../bridge/native_bridge.dart';
-import '../core/models/clip_type.dart';
 import '../core/sanitizer/context_sanitizer.dart';
 import '../data/history_store.dart';
 import '../data/settings/app_settings.dart';
@@ -45,7 +44,11 @@ class ClipboardController extends ChangeNotifier {
       _runMarkdownPaste();
     };
     _bridge.onTriggerShowPalette = () {
-      showPalette();
+      if (paletteVisible || settingsVisible) {
+        hidePalette();
+      } else {
+        showPalette();
+      }
     };
     _bridge.onTriggerShowSettings = () {
       showSettings();
@@ -110,13 +113,32 @@ class ClipboardController extends ChangeNotifier {
     await refreshClips();
   }
 
-  Future<void> _handleNewClip(String content) async {
-    await _store.ingest(content, customRules: _denyRules);
+  Future<void> _handleNewClip(NewClipPayload payload) async {
+    await _store.ingest(
+      payload.content,
+      customRules: _denyRules,
+      sourceAppName: payload.sourceAppName,
+      sourceBundleId: payload.sourceBundleId,
+    );
     if (paletteVisible) {
       await refreshClips();
     } else {
       clips = await _store.getRecent(query: searchQuery);
     }
+  }
+
+  Future<void> togglePinOnHighlighted() async {
+    if (clips.isEmpty) return;
+    final clip = clips[highlightedIndex];
+    await _store.togglePin(clip.id, !clip.isPinned);
+    await refreshClips();
+  }
+
+  Future<void> clearAllHistory() async {
+    await _store.clearAll();
+    selectedOrder.clear();
+    highlightedIndex = 0;
+    await refreshClips();
   }
 
   Future<void> showPalette() async {
@@ -218,38 +240,20 @@ class ClipboardController extends ChangeNotifier {
     var redactions = 0;
     for (var i = 0; i < items.length; i++) {
       final clip = items[i];
-      if (buffer.isNotEmpty) buffer.writeln();
-      buffer.write(
-        _formatContextItem(
-          i + 1,
-          clip.clipType,
-          clip.sanitizedContent,
-          clip.sanitizedTokens,
-        ),
-      );
+      if (buffer.isNotEmpty) {
+        buffer.writeln();
+        buffer.writeln();
+      }
+      buffer.write(clip.sanitizedContent);
       totalSanitized += clip.sanitizedTokens;
       totalOriginal += clip.originalTokens;
       redactions += clip.redactionCount;
     }
-    buffer.writeln();
-    buffer.write(
-      '<!-- ContextClip: ${items.length} items · ~$totalSanitized tokens · $redactions redactions -->',
-    );
     return (
       text: buffer.toString(),
       tokensSaved: totalOriginal - totalSanitized,
       redactionCount: redactions,
     );
-  }
-
-  String _formatContextItem(
-    int index,
-    ClipType type,
-    String content,
-    int tokens,
-  ) {
-    final lang = type.fenceLanguage;
-    return '### Context Item $index (${type.label}) · ~$tokens tokens\n```$lang\n$content\n```';
   }
 
   Future<void> _runContextPaste() async {

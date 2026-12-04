@@ -76,7 +76,7 @@ extension HotkeyActionLabel on HotkeyAction {
       case HotkeyAction.markdownPaste:
         return 'Markdown Fenced Paste';
       case HotkeyAction.showPalette:
-        return 'Open Palette';
+        return 'Toggle Palette';
     }
   }
 

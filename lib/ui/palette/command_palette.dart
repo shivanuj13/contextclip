@@ -6,7 +6,6 @@ import 'package:provider/provider.dart';
 import '../../app/clipboard_controller.dart';
 import '../../core/models/clip_type.dart';
 import '../../data/history_store.dart';
-import '../theme/signal_desk.dart';
 import '../widgets/hud_panel.dart';
 
 class CommandPalette extends StatefulWidget {
@@ -27,7 +26,7 @@ class _CommandPaletteState extends State<CommandPalette>
     duration: const Duration(milliseconds: 280),
   )..forward();
 
-  static const _estimatedRowExtent = 74.0;
+  static const _estimatedRowExtent = 78.0;
   static const _revealDuration = Duration(milliseconds: 200);
   static const _revealCurve = Curves.easeOutCubic;
   static const _revealAlignment = 0.42;
@@ -126,6 +125,20 @@ class _CommandPaletteState extends State<CommandPalette>
       return KeyEventResult.handled;
     }
 
+    if (!isMeta &&
+        !isControl &&
+        !isShift &&
+        event.logicalKey == LogicalKeyboardKey.keyP &&
+        (_searchController.text.isEmpty || !_searchFocus.hasFocus)) {
+      controller.togglePinOnHighlighted();
+      return KeyEventResult.handled;
+    }
+
+    if (isMeta && event.logicalKey == LogicalKeyboardKey.backspace) {
+      _confirmClearHistory(controller);
+      return KeyEventResult.handled;
+    }
+
     if (event.logicalKey == LogicalKeyboardKey.space &&
         (_searchController.text.isEmpty || !_searchFocus.hasFocus)) {
       controller.toggleSelectionAtHighlight();
@@ -147,9 +160,37 @@ class _CommandPaletteState extends State<CommandPalette>
     return KeyEventResult.ignored;
   }
 
+  Future<void> _confirmClearHistory(ClipboardController controller) async {
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: const Text('Clear History?'),
+        content: const Text(
+          'This permanently deletes all clipboard history, including pinned items.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Clear All'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await controller.clearAllHistory();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ClipboardController>();
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final tertiary = CupertinoColors.tertiaryLabel.resolveFrom(context);
 
     return Focus(
       autofocus: true,
@@ -175,10 +216,7 @@ class _CommandPaletteState extends State<CommandPalette>
                     ? Center(
                         child: Text(
                           'No clips yet — copy something to begin',
-                          style: SignalDesk.ui(
-                            size: 13,
-                            color: SignalDesk.muted,
-                          ),
+                          style: TextStyle(fontSize: 13, color: secondary),
                         ),
                       )
                     : CupertinoScrollbar(
@@ -209,8 +247,12 @@ class _CommandPaletteState extends State<CommandPalette>
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 9, 16, 11),
                 child: Text(
-                  '↵ raw  ·  ⇧↵ sanitized  ·  ⌘↵ pack  ·  Space select  ·  Esc',
-                  style: SignalDesk.mono(size: 10.5, color: SignalDesk.dim),
+                  '↵ raw  ·  ⇧↵ sanitized  ·  ⌘↵ pack  ·  Space select  ·  P pin  ·  ⌘⌫ clear  ·  Esc',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontFamily: 'Menlo',
+                    color: tertiary,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -235,30 +277,34 @@ class _SearchField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fill = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+    final label = CupertinoColors.label.resolveFrom(context);
+    final placeholder = CupertinoColors.placeholderText.resolveFrom(context);
+    final border = CupertinoColors.separator.resolveFrom(context);
+
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: SignalDesk.surface,
+        color: fill,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: SignalDesk.hairlineStrong, width: 0.5),
+        border: Border.all(color: border, width: 0.5),
       ),
       child: CupertinoTextField(
         controller: controller,
         focusNode: focusNode,
         placeholder: 'Search clipboard',
-        placeholderStyle: SignalDesk.ui(size: 15, color: SignalDesk.dim),
-        style: SignalDesk.ui(size: 15, color: SignalDesk.ink),
+        placeholderStyle: TextStyle(fontSize: 15, color: placeholder),
+        style: TextStyle(fontSize: 15, color: label),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-        prefix: const Padding(
-          padding: EdgeInsets.only(left: 10),
+        prefix: Padding(
+          padding: const EdgeInsets.only(left: 10),
           child: Icon(
             CupertinoIcons.search,
             size: 14,
-            color: SignalDesk.dim,
+            color: placeholder,
           ),
         ),
         decoration: const BoxDecoration(),
         clearButtonMode: OverlayVisibilityMode.editing,
-        cursorColor: SignalDesk.signal,
         onChanged: onChanged,
       ),
     );
@@ -285,6 +331,11 @@ class _ClipRow extends StatelessWidget {
     final short =
         preview.length > 110 ? '${preview.substring(0, 110)}…' : preview;
     final saved = clip.tokensSaved;
+    final primary = CupertinoTheme.of(context).primaryColor;
+    final label = CupertinoColors.label.resolveFrom(context);
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final tertiary = CupertinoColors.tertiaryLabel.resolveFrom(context);
+    final warning = CupertinoColors.systemOrange.resolveFrom(context);
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -297,11 +348,13 @@ class _ClipRow extends StatelessWidget {
             duration: const Duration(milliseconds: 120),
             curve: Curves.easeOut,
             decoration: BoxDecoration(
-              color: selected ? SignalDesk.signalWash : const Color(0x00000000),
+              color: selected
+                  ? primary.withValues(alpha: 0.12)
+                  : const Color(0x00000000),
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: selected
-                    ? SignalDesk.signal.withValues(alpha: 0.35)
+                    ? primary.withValues(alpha: 0.35)
                     : const Color(0x00000000),
                 width: 0.5,
               ),
@@ -314,9 +367,7 @@ class _ClipRow extends StatelessWidget {
                     duration: const Duration(milliseconds: 120),
                     width: 3,
                     decoration: BoxDecoration(
-                      color: selected
-                          ? SignalDesk.signal
-                          : const Color(0x00000000),
+                      color: selected ? primary : const Color(0x00000000),
                       borderRadius: const BorderRadius.horizontal(
                         left: Radius.circular(6),
                       ),
@@ -330,21 +381,32 @@ class _ClipRow extends StatelessWidget {
                         children: [
                           Row(
                             children: [
+                              if (clip.isPinned) ...[
+                                Icon(
+                                  CupertinoIcons.pin_fill,
+                                  size: 11,
+                                  color: selected ? primary : secondary,
+                                ),
+                                const SizedBox(width: 6),
+                              ],
                               if (badge != null) ...[
                                 Container(
                                   width: 18,
                                   height: 18,
                                   alignment: Alignment.center,
                                   decoration: BoxDecoration(
-                                    color: SignalDesk.signal,
+                                    color: primary,
                                     borderRadius: BorderRadius.circular(4),
                                   ),
                                   child: Text(
                                     '$badge',
-                                    style: SignalDesk.mono(
-                                      size: 10,
-                                      weight: FontWeight.w600,
-                                      color: SignalDesk.voidBg,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      fontFamily: 'Menlo',
+                                      color: CupertinoColors
+                                          .systemBackground
+                                          .resolveFrom(context),
                                     ),
                                   ),
                                 ),
@@ -352,51 +414,77 @@ class _ClipRow extends StatelessWidget {
                               ],
                               Text(
                                 clip.clipType.label.toUpperCase(),
-                                style: SignalDesk.caption(
-                                  color: selected
-                                      ? SignalDesk.signal
-                                      : SignalDesk.muted,
-                                  weight: FontWeight.w600,
-                                ).copyWith(letterSpacing: 0.6),
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w600,
+                                  letterSpacing: 0.6,
+                                  color: selected ? primary : secondary,
+                                ),
                               ),
+                              if (clip.sourceAppName != null &&
+                                  clip.sourceAppName!.isNotEmpty) ...[
+                                Text(
+                                  '  ·  ',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: tertiary,
+                                  ),
+                                ),
+                                Flexible(
+                                  child: Text(
+                                    clip.sourceAppName!,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: tertiary,
+                                    ),
+                                  ),
+                                ),
+                              ],
                               if (clip.hadSecrets) ...[
                                 Text(
                                   '  ·  ',
-                                  style: SignalDesk.caption(
-                                    color: SignalDesk.dim,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: tertiary,
                                   ),
                                 ),
                                 Text(
                                   'REDACTED',
-                                  style: SignalDesk.caption(
-                                    color: SignalDesk.warning,
-                                    weight: FontWeight.w600,
-                                  ).copyWith(letterSpacing: 0.5),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    letterSpacing: 0.5,
+                                    color: warning,
+                                  ),
                                 ),
                               ],
                               if (saved > 0) ...[
                                 Text(
                                   '  ·  ',
-                                  style: SignalDesk.caption(
-                                    color: SignalDesk.dim,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: tertiary,
                                   ),
                                 ),
                                 Text(
                                   '−$saved',
-                                  style: SignalDesk.caption(
-                                    color: SignalDesk.signal,
-                                    weight: FontWeight.w600,
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: primary,
                                   ),
                                 ),
                               ],
                               const Spacer(),
                               Text(
                                 '${clip.sanitizedTokens}',
-                                style: SignalDesk.mono(
-                                  size: 11,
-                                  color: SignalDesk.dim,
-                                  weight: FontWeight.w500,
-                                ).copyWith(
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontFamily: 'Menlo',
+                                  fontWeight: FontWeight.w500,
+                                  color: tertiary,
                                   fontFeatures: const [
                                     FontFeature.tabularFigures(),
                                   ],
@@ -409,12 +497,13 @@ class _ClipRow extends StatelessWidget {
                             short.isEmpty ? '(empty)' : short,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: SignalDesk.mono(
-                              size: 12.5,
-                              color: selected
-                                  ? SignalDesk.ink
-                                  : SignalDesk.ink.withValues(alpha: 0.88),
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              fontFamily: 'Menlo',
                               height: 1.4,
+                              color: selected
+                                  ? label
+                                  : label.withValues(alpha: 0.88),
                             ),
                           ),
                         ],

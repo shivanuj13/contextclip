@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../app/clipboard_controller.dart';
-import '../theme/signal_desk.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/feature_primer.dart';
 import '../widgets/hud_panel.dart';
@@ -36,6 +35,10 @@ class _StandbyPanelState extends State<StandbyPanel>
     final controller = widget.booting
         ? null
         : context.watch<ClipboardController>();
+    final primary = CupertinoTheme.of(context).primaryColor;
+    final label = CupertinoColors.label.resolveFrom(context);
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final tertiary = CupertinoColors.tertiaryLabel.resolveFrom(context);
 
     return Focus(
       autofocus: !widget.booting,
@@ -82,8 +85,8 @@ class _StandbyPanelState extends State<StandbyPanel>
                               child: Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
-                                  color: SignalDesk.signal,
+                                decoration: BoxDecoration(
+                                  color: primary,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -93,10 +96,12 @@ class _StandbyPanelState extends State<StandbyPanel>
                               widget.booting
                                   ? 'STARTING'
                                   : 'READY IN THE MENU BAR',
-                              style: SignalDesk.caption(
-                                color: SignalDesk.signal,
-                                weight: FontWeight.w700,
-                              ).copyWith(letterSpacing: 2.0),
+                              style: TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                letterSpacing: 2.0,
+                                color: primary,
+                              ),
                             ),
                           ],
                         ),
@@ -105,7 +110,12 @@ class _StandbyPanelState extends State<StandbyPanel>
                         const SizedBox(height: 14),
                         Text(
                           'ContextClip',
-                          style: SignalDesk.display(size: 28),
+                          style: TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: -0.6,
+                            color: label,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
@@ -114,19 +124,21 @@ class _StandbyPanelState extends State<StandbyPanel>
                                     'Loading history and shortcuts…'
                               : 'Lives in the menu bar. Use it when you need '
                                     'clean context for a paste or an agent.',
-                          style: SignalDesk.ui(
-                            size: 14,
-                            color: SignalDesk.muted,
+                          style: TextStyle(
+                            fontSize: 14,
+                            color: secondary,
                             height: 1.45,
                           ),
                         ),
                         const SizedBox(height: 18),
                         Text(
                           'WHAT IT DOES',
-                          style: SignalDesk.caption(
-                            color: SignalDesk.dim,
-                            weight: FontWeight.w700,
-                          ).copyWith(letterSpacing: 1.2),
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.2,
+                            color: tertiary,
+                          ),
                         ),
                         const SizedBox(height: 10),
                         const FeaturePrimer(compact: true),
@@ -151,17 +163,10 @@ class _StandbyPanelState extends State<StandbyPanel>
                           vertical: 10,
                         ),
                         onPressed: controller.showPalette,
-                        child: Text(
-                          'Open Palette',
-                          style: SignalDesk.ui(
-                            size: 14,
-                            weight: FontWeight.w600,
-                            color: SignalDesk.voidBg,
-                          ),
-                        ),
+                        child: const Text('Open Palette'),
                       ),
                       const SizedBox(width: 10),
-                      CupertinoButton(  
+                      CupertinoButton(
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 10,
@@ -169,10 +174,7 @@ class _StandbyPanelState extends State<StandbyPanel>
                         onPressed: controller.hidePalette,
                         child: Text(
                           'Dismiss · Esc',
-                          style: SignalDesk.ui(
-                            size: 13,
-                            color: SignalDesk.muted,
-                          ),
+                          style: TextStyle(fontSize: 13, color: secondary),
                         ),
                       ),
                     ],

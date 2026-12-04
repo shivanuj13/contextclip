@@ -1,7 +1,5 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../theme/signal_desk.dart';
-
 /// Calm, factual overview of what ContextClip does — no marketing tone.
 class FeaturePrimer extends StatelessWidget {
   const FeaturePrimer({
@@ -32,11 +30,11 @@ class FeaturePrimer extends StatelessWidget {
     ),
     (
       title: 'Context pack',
-      body: 'Combine several clips into one Markdown block for an agent or terminal.',
+      body: 'Combine several clips into one paste for an agent or terminal.',
     ),
     (
       title: 'Global shortcuts',
-      body: '⌥V opens the palette. ⌘⇧V pastes sanitized. ⌘⌥V pastes fenced Markdown. '
+      body: '⌥V toggles the palette. ⌘⇧V pastes sanitized. ⌘⌥V pastes fenced Markdown. '
           'Plain ⌘V is never intercepted. Shortcuts are rebindable in Settings.',
     ),
   ];
@@ -73,6 +71,10 @@ class _FeatureLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = CupertinoTheme.of(context).primaryColor;
+    final label = CupertinoColors.label.resolveFrom(context);
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -81,8 +83,8 @@ class _FeatureLine extends StatelessWidget {
           child: Container(
             width: 5,
             height: 5,
-            decoration: const BoxDecoration(
-              color: SignalDesk.signal,
+            decoration: BoxDecoration(
+              color: primary,
               shape: BoxShape.circle,
             ),
           ),
@@ -94,18 +96,18 @@ class _FeatureLine extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: SignalDesk.ui(
-                  size: compact ? 12.5 : 13,
-                  weight: FontWeight.w600,
-                  color: SignalDesk.ink,
+                style: TextStyle(
+                  fontSize: compact ? 12.5 : 13,
+                  fontWeight: FontWeight.w600,
+                  color: label,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 body,
-                style: SignalDesk.ui(
-                  size: compact ? 12 : 12.5,
-                  color: SignalDesk.muted,
+                style: TextStyle(
+                  fontSize: compact ? 12 : 12.5,
+                  color: secondary,
                   height: 1.4,
                 ),
               ),
@@ -123,11 +125,15 @@ class ShortcutPrimer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fill = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+    final border = CupertinoColors.separator.resolveFrom(context);
+    final tertiary = CupertinoColors.tertiaryLabel.resolveFrom(context);
+
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: SignalDesk.surface,
+        color: fill,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: SignalDesk.hairlineStrong, width: 0.5),
+        border: Border.all(color: border, width: 0.5),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -136,13 +142,15 @@ class ShortcutPrimer extends StatelessWidget {
           children: [
             Text(
               'DEFAULT SHORTCUTS',
-              style: SignalDesk.caption(
-                color: SignalDesk.dim,
-                weight: FontWeight.w700,
-              ).copyWith(letterSpacing: 1.2),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.2,
+                color: tertiary,
+              ),
             ),
             const SizedBox(height: 10),
-            const _ShortcutRow(keys: '⌥V', label: 'Open command palette'),
+            const _ShortcutRow(keys: '⌥V', label: 'Toggle command palette'),
             const SizedBox(height: 7),
             const _ShortcutRow(keys: '⌘⇧V', label: 'Paste sanitized context'),
             const SizedBox(height: 7),
@@ -164,23 +172,27 @@ class _ShortcutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = CupertinoTheme.of(context).primaryColor;
+    final ink = CupertinoColors.label.resolveFrom(context);
+
     return Row(
       children: [
         SizedBox(
           width: 64,
           child: Text(
             keys,
-            style: SignalDesk.mono(
-              size: 12,
-              weight: FontWeight.w600,
-              color: SignalDesk.signal,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Menlo',
+              color: primary,
             ),
           ),
         ),
         Expanded(
           child: Text(
             label,
-            style: SignalDesk.ui(size: 12.5, color: SignalDesk.ink),
+            style: TextStyle(fontSize: 12.5, color: ink),
           ),
         ),
       ],

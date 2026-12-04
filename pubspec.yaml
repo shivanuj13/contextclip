@@ -1,7 +1,7 @@
 name: context_clip
 description: "Keyboard-first macOS clipboard workspace that redacts secrets and packs multi-clip context."
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+1
 
 environment:
   sdk: ^3.10.9
@@ -19,7 +19,6 @@ dependencies:
   cryptography: ^2.7.0
   tiktoken_tokenizer_gpt4o_o1: ^1.2.1
   cupertino_ui: ^1.0.2
-  google_fonts: ^6.2.1
 dev_dependencies:
   flutter_test:
     sdk: flutter

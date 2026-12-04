@@ -119,6 +119,28 @@ class $ClipItemsTable extends ClipItems
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _sourceAppNameMeta = const VerificationMeta(
+    'sourceAppName',
+  );
+  @override
+  late final GeneratedColumn<String> sourceAppName = GeneratedColumn<String>(
+    'source_app_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _sourceBundleIdMeta = const VerificationMeta(
+    'sourceBundleId',
+  );
+  @override
+  late final GeneratedColumn<String> sourceBundleId = GeneratedColumn<String>(
+    'source_bundle_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -142,6 +164,8 @@ class $ClipItemsTable extends ClipItems
     isPinned,
     hadSecrets,
     redactionCount,
+    sourceAppName,
+    sourceBundleId,
     createdAt,
   ];
   @override
@@ -229,6 +253,24 @@ class $ClipItemsTable extends ClipItems
         ),
       );
     }
+    if (data.containsKey('source_app_name')) {
+      context.handle(
+        _sourceAppNameMeta,
+        sourceAppName.isAcceptableOrUnknown(
+          data['source_app_name']!,
+          _sourceAppNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('source_bundle_id')) {
+      context.handle(
+        _sourceBundleIdMeta,
+        sourceBundleId.isAcceptableOrUnknown(
+          data['source_bundle_id']!,
+          _sourceBundleIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -280,6 +322,14 @@ class $ClipItemsTable extends ClipItems
         DriftSqlType.int,
         data['${effectivePrefix}redaction_count'],
       )!,
+      sourceAppName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_app_name'],
+      ),
+      sourceBundleId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_bundle_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -303,6 +353,8 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
   final bool isPinned;
   final bool hadSecrets;
   final int redactionCount;
+  final String? sourceAppName;
+  final String? sourceBundleId;
   final DateTime createdAt;
   const ClipItem({
     required this.id,
@@ -314,6 +366,8 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
     required this.isPinned,
     required this.hadSecrets,
     required this.redactionCount,
+    this.sourceAppName,
+    this.sourceBundleId,
     required this.createdAt,
   });
   @override
@@ -328,6 +382,12 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
     map['is_pinned'] = Variable<bool>(isPinned);
     map['had_secrets'] = Variable<bool>(hadSecrets);
     map['redaction_count'] = Variable<int>(redactionCount);
+    if (!nullToAbsent || sourceAppName != null) {
+      map['source_app_name'] = Variable<String>(sourceAppName);
+    }
+    if (!nullToAbsent || sourceBundleId != null) {
+      map['source_bundle_id'] = Variable<String>(sourceBundleId);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -343,6 +403,12 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
       isPinned: Value(isPinned),
       hadSecrets: Value(hadSecrets),
       redactionCount: Value(redactionCount),
+      sourceAppName: sourceAppName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceAppName),
+      sourceBundleId: sourceBundleId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(sourceBundleId),
       createdAt: Value(createdAt),
     );
   }
@@ -362,6 +428,8 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
       isPinned: serializer.fromJson<bool>(json['isPinned']),
       hadSecrets: serializer.fromJson<bool>(json['hadSecrets']),
       redactionCount: serializer.fromJson<int>(json['redactionCount']),
+      sourceAppName: serializer.fromJson<String?>(json['sourceAppName']),
+      sourceBundleId: serializer.fromJson<String?>(json['sourceBundleId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -378,6 +446,8 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
       'isPinned': serializer.toJson<bool>(isPinned),
       'hadSecrets': serializer.toJson<bool>(hadSecrets),
       'redactionCount': serializer.toJson<int>(redactionCount),
+      'sourceAppName': serializer.toJson<String?>(sourceAppName),
+      'sourceBundleId': serializer.toJson<String?>(sourceBundleId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -392,6 +462,8 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
     bool? isPinned,
     bool? hadSecrets,
     int? redactionCount,
+    Value<String?> sourceAppName = const Value.absent(),
+    Value<String?> sourceBundleId = const Value.absent(),
     DateTime? createdAt,
   }) => ClipItem(
     id: id ?? this.id,
@@ -403,6 +475,12 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
     isPinned: isPinned ?? this.isPinned,
     hadSecrets: hadSecrets ?? this.hadSecrets,
     redactionCount: redactionCount ?? this.redactionCount,
+    sourceAppName: sourceAppName.present
+        ? sourceAppName.value
+        : this.sourceAppName,
+    sourceBundleId: sourceBundleId.present
+        ? sourceBundleId.value
+        : this.sourceBundleId,
     createdAt: createdAt ?? this.createdAt,
   );
   ClipItem copyWithCompanion(ClipItemsCompanion data) {
@@ -428,6 +506,12 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
       redactionCount: data.redactionCount.present
           ? data.redactionCount.value
           : this.redactionCount,
+      sourceAppName: data.sourceAppName.present
+          ? data.sourceAppName.value
+          : this.sourceAppName,
+      sourceBundleId: data.sourceBundleId.present
+          ? data.sourceBundleId.value
+          : this.sourceBundleId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -444,6 +528,8 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
           ..write('isPinned: $isPinned, ')
           ..write('hadSecrets: $hadSecrets, ')
           ..write('redactionCount: $redactionCount, ')
+          ..write('sourceAppName: $sourceAppName, ')
+          ..write('sourceBundleId: $sourceBundleId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -460,6 +546,8 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
     isPinned,
     hadSecrets,
     redactionCount,
+    sourceAppName,
+    sourceBundleId,
     createdAt,
   );
   @override
@@ -475,6 +563,8 @@ class ClipItem extends DataClass implements Insertable<ClipItem> {
           other.isPinned == this.isPinned &&
           other.hadSecrets == this.hadSecrets &&
           other.redactionCount == this.redactionCount &&
+          other.sourceAppName == this.sourceAppName &&
+          other.sourceBundleId == this.sourceBundleId &&
           other.createdAt == this.createdAt);
 }
 
@@ -488,6 +578,8 @@ class ClipItemsCompanion extends UpdateCompanion<ClipItem> {
   final Value<bool> isPinned;
   final Value<bool> hadSecrets;
   final Value<int> redactionCount;
+  final Value<String?> sourceAppName;
+  final Value<String?> sourceBundleId;
   final Value<DateTime> createdAt;
   const ClipItemsCompanion({
     this.id = const Value.absent(),
@@ -499,6 +591,8 @@ class ClipItemsCompanion extends UpdateCompanion<ClipItem> {
     this.isPinned = const Value.absent(),
     this.hadSecrets = const Value.absent(),
     this.redactionCount = const Value.absent(),
+    this.sourceAppName = const Value.absent(),
+    this.sourceBundleId = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   ClipItemsCompanion.insert({
@@ -511,6 +605,8 @@ class ClipItemsCompanion extends UpdateCompanion<ClipItem> {
     this.isPinned = const Value.absent(),
     this.hadSecrets = const Value.absent(),
     this.redactionCount = const Value.absent(),
+    this.sourceAppName = const Value.absent(),
+    this.sourceBundleId = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : rawContent = Value(rawContent),
        sanitizedContent = Value(sanitizedContent),
@@ -527,6 +623,8 @@ class ClipItemsCompanion extends UpdateCompanion<ClipItem> {
     Expression<bool>? isPinned,
     Expression<bool>? hadSecrets,
     Expression<int>? redactionCount,
+    Expression<String>? sourceAppName,
+    Expression<String>? sourceBundleId,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -539,6 +637,8 @@ class ClipItemsCompanion extends UpdateCompanion<ClipItem> {
       if (isPinned != null) 'is_pinned': isPinned,
       if (hadSecrets != null) 'had_secrets': hadSecrets,
       if (redactionCount != null) 'redaction_count': redactionCount,
+      if (sourceAppName != null) 'source_app_name': sourceAppName,
+      if (sourceBundleId != null) 'source_bundle_id': sourceBundleId,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -553,6 +653,8 @@ class ClipItemsCompanion extends UpdateCompanion<ClipItem> {
     Value<bool>? isPinned,
     Value<bool>? hadSecrets,
     Value<int>? redactionCount,
+    Value<String?>? sourceAppName,
+    Value<String?>? sourceBundleId,
     Value<DateTime>? createdAt,
   }) {
     return ClipItemsCompanion(
@@ -565,6 +667,8 @@ class ClipItemsCompanion extends UpdateCompanion<ClipItem> {
       isPinned: isPinned ?? this.isPinned,
       hadSecrets: hadSecrets ?? this.hadSecrets,
       redactionCount: redactionCount ?? this.redactionCount,
+      sourceAppName: sourceAppName ?? this.sourceAppName,
+      sourceBundleId: sourceBundleId ?? this.sourceBundleId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -599,6 +703,12 @@ class ClipItemsCompanion extends UpdateCompanion<ClipItem> {
     if (redactionCount.present) {
       map['redaction_count'] = Variable<int>(redactionCount.value);
     }
+    if (sourceAppName.present) {
+      map['source_app_name'] = Variable<String>(sourceAppName.value);
+    }
+    if (sourceBundleId.present) {
+      map['source_bundle_id'] = Variable<String>(sourceBundleId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -617,6 +727,8 @@ class ClipItemsCompanion extends UpdateCompanion<ClipItem> {
           ..write('isPinned: $isPinned, ')
           ..write('hadSecrets: $hadSecrets, ')
           ..write('redactionCount: $redactionCount, ')
+          ..write('sourceAppName: $sourceAppName, ')
+          ..write('sourceBundleId: $sourceBundleId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -645,6 +757,8 @@ typedef $$ClipItemsTableCreateCompanionBuilder =
       Value<bool> isPinned,
       Value<bool> hadSecrets,
       Value<int> redactionCount,
+      Value<String?> sourceAppName,
+      Value<String?> sourceBundleId,
       Value<DateTime> createdAt,
     });
 typedef $$ClipItemsTableUpdateCompanionBuilder =
@@ -658,6 +772,8 @@ typedef $$ClipItemsTableUpdateCompanionBuilder =
       Value<bool> isPinned,
       Value<bool> hadSecrets,
       Value<int> redactionCount,
+      Value<String?> sourceAppName,
+      Value<String?> sourceBundleId,
       Value<DateTime> createdAt,
     });
 
@@ -712,6 +828,16 @@ class $$ClipItemsTableFilterComposer
 
   ColumnFilters<int> get redactionCount => $composableBuilder(
     column: $table.redactionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceAppName => $composableBuilder(
+    column: $table.sourceAppName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceBundleId => $composableBuilder(
+    column: $table.sourceBundleId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -775,6 +901,16 @@ class $$ClipItemsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get sourceAppName => $composableBuilder(
+    column: $table.sourceAppName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceBundleId => $composableBuilder(
+    column: $table.sourceBundleId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -829,6 +965,16 @@ class $$ClipItemsTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get sourceAppName => $composableBuilder(
+    column: $table.sourceAppName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get sourceBundleId => $composableBuilder(
+    column: $table.sourceBundleId,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 }
@@ -870,6 +1016,8 @@ class $$ClipItemsTableTableManager
                 Value<bool> isPinned = const Value.absent(),
                 Value<bool> hadSecrets = const Value.absent(),
                 Value<int> redactionCount = const Value.absent(),
+                Value<String?> sourceAppName = const Value.absent(),
+                Value<String?> sourceBundleId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => ClipItemsCompanion(
                 id: id,
@@ -881,6 +1029,8 @@ class $$ClipItemsTableTableManager
                 isPinned: isPinned,
                 hadSecrets: hadSecrets,
                 redactionCount: redactionCount,
+                sourceAppName: sourceAppName,
+                sourceBundleId: sourceBundleId,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -894,6 +1044,8 @@ class $$ClipItemsTableTableManager
                 Value<bool> isPinned = const Value.absent(),
                 Value<bool> hadSecrets = const Value.absent(),
                 Value<int> redactionCount = const Value.absent(),
+                Value<String?> sourceAppName = const Value.absent(),
+                Value<String?> sourceBundleId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => ClipItemsCompanion.insert(
                 id: id,
@@ -905,6 +1057,8 @@ class $$ClipItemsTableTableManager
                 isPinned: isPinned,
                 hadSecrets: hadSecrets,
                 redactionCount: redactionCount,
+                sourceAppName: sourceAppName,
+                sourceBundleId: sourceBundleId,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0

@@ -1,6 +1,18 @@
 import 'package:flutter/services.dart';
 
-typedef ClipCallback = void Function(String content);
+class NewClipPayload {
+  const NewClipPayload({
+    required this.content,
+    this.sourceAppName,
+    this.sourceBundleId,
+  });
+
+  final String content;
+  final String? sourceAppName;
+  final String? sourceBundleId;
+}
+
+typedef ClipCallback = void Function(NewClipPayload payload);
 typedef BridgeVoidCallback = void Function();
 
 /// Typed MethodChannel bridge to the macOS native host.
@@ -23,8 +35,7 @@ class NativeBridge {
   Future<dynamic> _handleNativeCall(MethodCall call) async {
     switch (call.method) {
       case 'onNewClip':
-        final content = call.arguments as String? ?? '';
-        onNewClip?.call(content);
+        onNewClip?.call(_parseNewClip(call.arguments));
         return null;
       case 'triggerContextPaste':
         onTriggerContextPaste?.call();
@@ -41,6 +52,21 @@ class NativeBridge {
       default:
         throw MissingPluginException(call.method);
     }
+  }
+
+  NewClipPayload _parseNewClip(Object? arguments) {
+    if (arguments is String) {
+      return NewClipPayload(content: arguments);
+    }
+    if (arguments is Map) {
+      final map = Map<String, dynamic>.from(arguments);
+      return NewClipPayload(
+        content: map['content'] as String? ?? '',
+        sourceAppName: map['sourceAppName'] as String?,
+        sourceBundleId: map['sourceBundleId'] as String?,
+      );
+    }
+    return const NewClipPayload(content: '');
   }
 
   Future<String> getClipboard() async {

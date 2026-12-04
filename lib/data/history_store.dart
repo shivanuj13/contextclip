@@ -20,6 +20,8 @@ class DecryptedClip {
     required this.hadSecrets,
     required this.redactionCount,
     required this.createdAt,
+    this.sourceAppName,
+    this.sourceBundleId,
   });
 
   final int id;
@@ -32,6 +34,8 @@ class DecryptedClip {
   final bool hadSecrets;
   final int redactionCount;
   final DateTime createdAt;
+  final String? sourceAppName;
+  final String? sourceBundleId;
 
   int get tokensSaved => originalTokens - sanitizedTokens;
 }
@@ -49,6 +53,8 @@ class HistoryStore {
   Future<DecryptedClip?> ingest(
     String raw, {
     List<DenyRule> customRules = const [],
+    String? sourceAppName,
+    String? sourceBundleId,
   }) async {
     if (raw.isEmpty) return null;
 
@@ -84,6 +90,8 @@ class HistoryStore {
         sanitizedTokens: sanitized.sanitizedTokens,
         hadSecrets: Value(hadSecrets),
         redactionCount: Value(sanitized.redactionsFound.length),
+        sourceAppName: Value(sourceAppName),
+        sourceBundleId: Value(sourceBundleId),
       ),
     );
     await _db.pruneOldClips(500);
@@ -99,6 +107,8 @@ class HistoryStore {
       hadSecrets: hadSecrets,
       redactionCount: sanitized.redactionsFound.length,
       createdAt: DateTime.now(),
+      sourceAppName: sourceAppName,
+      sourceBundleId: sourceBundleId,
     );
   }
 
@@ -120,7 +130,8 @@ class HistoryStore {
       }
       if (q.isNotEmpty &&
           !raw.toLowerCase().contains(q) &&
-          !sanitized.toLowerCase().contains(q)) {
+          !sanitized.toLowerCase().contains(q) &&
+          !(row.sourceAppName?.toLowerCase().contains(q) ?? false)) {
         continue;
       }
       out.add(
@@ -136,6 +147,8 @@ class HistoryStore {
           hadSecrets: row.hadSecrets,
           redactionCount: row.redactionCount,
           createdAt: row.createdAt,
+          sourceAppName: row.sourceAppName,
+          sourceBundleId: row.sourceBundleId,
         ),
       );
     }
@@ -159,4 +172,6 @@ class HistoryStore {
   Future<void> togglePin(int id, bool pinned) => _db.setPinned(id, pinned);
 
   Future<void> remove(int id) => _db.deleteClip(id);
+
+  Future<void> clearAll() => _db.clearAllClips();
 }

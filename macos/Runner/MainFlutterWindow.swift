@@ -9,9 +9,7 @@ class MainFlutterWindow: NSWindow {
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
-    // Match SignalDesk.panel (#0C0C0A) so rounded window corners never flash clear.
-    let panel = NSColor(srgbRed: 0x0C / 255.0, green: 0x0C / 255.0, blue: 0x0A / 255.0, alpha: 1)
-    flutterViewController.backgroundColor = panel
+    flutterViewController.backgroundColor = .clear
 
     let windowFrame = NSRect(origin: .zero, size: Self.defaultSize)
     contentViewController = flutterViewController
@@ -20,8 +18,8 @@ class MainFlutterWindow: NSWindow {
     styleMask = [.titled, .fullSizeContentView, .closable, .resizable]
     titleVisibility = .hidden
     titlebarAppearsTransparent = true
-    isOpaque = true
-    backgroundColor = panel
+    isOpaque = false
+    backgroundColor = .windowBackgroundColor
     hasShadow = true
     level = .floating
     collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]

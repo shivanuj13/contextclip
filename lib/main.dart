@@ -12,18 +12,16 @@ import 'ui/onboarding/license_onboarding.dart';
 import 'ui/palette/command_palette.dart';
 import 'ui/settings/settings_panel.dart';
 import 'ui/standby/standby_panel.dart';
-import 'ui/theme/signal_desk.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   // Paint boot UI first, then reveal the window before any heavy native work.
   runApp(
-    CupertinoApp(
+    const CupertinoApp(
       title: 'ContextClip',
       debugShowCheckedModeBanner: false,
-      theme: SignalDesk.theme,
-      home: const StandbyPanel(booting: true),
+      home: StandbyPanel(booting: true),
     ),
   );
   await WidgetsBinding.instance.endOfFrame;
@@ -58,11 +56,10 @@ class ContextClipApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CupertinoApp(
+    return const CupertinoApp(
       title: 'ContextClip',
       debugShowCheckedModeBanner: false,
-      theme: SignalDesk.theme,
-      home: const _RootShell(),
+      home: _RootShell(),
     );
   }
 }

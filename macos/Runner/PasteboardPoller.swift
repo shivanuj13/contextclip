@@ -56,6 +56,14 @@ final class PasteboardPoller {
       content = truncated + "\n…[truncated]"
     }
 
-    channel.invokeMethod("onNewClip", arguments: content)
+    let app = NSWorkspace.shared.frontmostApplication
+    var payload: [String: Any] = ["content": content]
+    if let name = app?.localizedName {
+      payload["sourceAppName"] = name
+    }
+    if let bundleId = app?.bundleIdentifier {
+      payload["sourceBundleId"] = bundleId
+    }
+    channel.invokeMethod("onNewClip", arguments: payload)
   }
 }

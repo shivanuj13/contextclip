@@ -17,6 +17,8 @@ class ClipItems extends Table {
   BoolColumn get isPinned => boolean().withDefault(const Constant(false))();
   BoolColumn get hadSecrets => boolean().withDefault(const Constant(false))();
   IntColumn get redactionCount => integer().withDefault(const Constant(0))();
+  TextColumn get sourceAppName => text().nullable()();
+  TextColumn get sourceBundleId => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }
 
@@ -33,18 +35,27 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) async {
           await m.createAll();
         },
+        onUpgrade: (m, from, to) async {
+          if (from < 3) {
+            await m.addColumn(clipItems, clipItems.sourceAppName);
+            await m.addColumn(clipItems, clipItems.sourceBundleId);
+          }
+        },
       );
 
   Future<List<ClipItem>> getRecentClips({int limit = 100}) =>
       (select(clipItems)
-            ..orderBy([(t) => OrderingTerm.desc(t.createdAt)])
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.isPinned),
+              (t) => OrderingTerm.desc(t.createdAt),
+            ])
             ..limit(limit))
           .get();
 
@@ -64,6 +75,8 @@ class AppDatabase extends _$AppDatabase {
 
   Future<void> deleteClip(int id) =>
       (delete(clipItems)..where((t) => t.id.equals(id))).go();
+
+  Future<void> clearAllClips() => delete(clipItems).go();
 
   Future<void> pruneOldClips(int keepCount) async {
     final clips = await (select(clipItems)

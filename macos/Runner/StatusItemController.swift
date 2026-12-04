@@ -35,7 +35,7 @@ final class StatusItemController: NSObject {
     let menu = NSMenu()
     menu.addItem(
       NSMenuItem(
-        title: "Open Palette",
+        title: "Toggle Palette",
         action: #selector(openPalette),
         keyEquivalent: "v"
       )

@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../app/clipboard_controller.dart';
 import '../../data/settings/app_settings.dart';
-import '../theme/signal_desk.dart';
 import '../widgets/brand_mark.dart';
 import '../widgets/hud_panel.dart';
 
@@ -44,10 +43,43 @@ class _SettingsPanelState extends State<SettingsPanel> {
     await context.read<ClipboardController>().updateSettings(next);
   }
 
+  Future<void> _confirmClearHistory(ClipboardController controller) async {
+    final confirmed = await showCupertinoDialog<bool>(
+      context: context,
+      builder: (context) => CupertinoAlertDialog(
+        title: const Text('Clear History?'),
+        content: const Text(
+          'This permanently deletes all clipboard history, including pinned items.',
+        ),
+        actions: [
+          CupertinoDialogAction(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          CupertinoDialogAction(
+            isDestructiveAction: true,
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Clear All'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await controller.clearAllHistory();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = context.watch<ClipboardController>();
     final settings = controller.settings;
+    final primary = CupertinoTheme.of(context).primaryColor;
+    final label = CupertinoColors.label.resolveFrom(context);
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final tertiary = CupertinoColors.tertiaryLabel.resolveFrom(context);
+    final danger = CupertinoColors.destructiveRed.resolveFrom(context);
+    final fill = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+    final border = CupertinoColors.separator.resolveFrom(context);
 
     return Focus(
       autofocus: true,
@@ -74,7 +106,15 @@ class _SettingsPanelState extends State<SettingsPanel> {
                 children: [
                   const BrandMark(size: 28),
                   const SizedBox(width: 10),
-                  Text('Settings', style: SignalDesk.display(size: 22)),
+                  Text(
+                    'Settings',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: -0.4,
+                      color: label,
+                    ),
+                  ),
                   const Spacer(),
                   CupertinoButton(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
@@ -83,19 +123,19 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     },
                     child: Text(
                       'Reset',
-                      style: SignalDesk.ui(
-                        size: 13,
-                        weight: FontWeight.w500,
-                        color: SignalDesk.muted,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: secondary,
                       ),
                     ),
                   ),
                   CupertinoButton(
                     padding: EdgeInsets.zero,
                     onPressed: controller.hidePalette,
-                    child: const Icon(
+                    child: Icon(
                       CupertinoIcons.xmark_circle_fill,
-                      color: SignalDesk.dim,
+                      color: tertiary,
                       size: 22,
                     ),
                   ),
@@ -112,15 +152,17 @@ class _SettingsPanelState extends State<SettingsPanel> {
                   children: [
                     Text(
                       'GLOBAL HOTKEYS',
-                      style: SignalDesk.caption(
-                        color: SignalDesk.signal,
-                        weight: FontWeight.w700,
-                      ).copyWith(letterSpacing: 1.4),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4,
+                        color: primary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Disable or rebind. Plain ⌘V is never intercepted.',
-                      style: SignalDesk.ui(size: 13, color: SignalDesk.muted),
+                      style: TextStyle(fontSize: 13, color: secondary),
                     ),
                     const SizedBox(height: 14),
                     for (final action in HotkeyAction.values)
@@ -140,15 +182,17 @@ class _SettingsPanelState extends State<SettingsPanel> {
                     const SizedBox(height: 22),
                     Text(
                       'CUSTOM DENY-LIST',
-                      style: SignalDesk.caption(
-                        color: SignalDesk.signal,
-                        weight: FontWeight.w700,
-                      ).copyWith(letterSpacing: 1.4),
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4,
+                        color: primary,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'Regex patterns redacted to [label] after built-in detectors.',
-                      style: SignalDesk.ui(size: 13, color: SignalDesk.muted),
+                      style: TextStyle(fontSize: 13, color: secondary),
                     ),
                     const SizedBox(height: 12),
                     Row(
@@ -171,18 +215,16 @@ class _SettingsPanelState extends State<SettingsPanel> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        CupertinoButton(
+                        CupertinoButton.filled(
                           sizeStyle: CupertinoButtonSize.medium,
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
-                            vertical: 2
-                            
+                            vertical: 2,
                           ),
-                          color: SignalDesk.signal,
                           borderRadius: BorderRadius.circular(6),
                           onPressed: () async {
                             final pattern = _patternController.text.trim();
-                            final label =
+                            final ruleLabel =
                                 _labelController.text.trim().isEmpty
                                     ? 'secret'
                                     : _labelController.text.trim();
@@ -202,7 +244,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                                   .microsecondsSinceEpoch
                                   .toString(),
                               pattern: pattern,
-                              label: label,
+                              label: ruleLabel,
                             );
                             await _save(
                               settings.copyWith(
@@ -211,14 +253,7 @@ class _SettingsPanelState extends State<SettingsPanel> {
                             );
                             _patternController.clear();
                           },
-                          child: Text(
-                            'Add',
-                            style: SignalDesk.ui(
-                              size: 13,
-                              weight: FontWeight.w600,
-                              color: SignalDesk.voidBg,
-                            ),
-                          ),
+                          child: const Text('Add'),
                         ),
                       ],
                     ),
@@ -226,20 +261,14 @@ class _SettingsPanelState extends State<SettingsPanel> {
                       const SizedBox(height: 6),
                       Text(
                         _patternError!,
-                        style: SignalDesk.ui(
-                          size: 12,
-                          color: SignalDesk.danger,
-                        ),
+                        style: TextStyle(fontSize: 12, color: danger),
                       ),
                     ],
                     const SizedBox(height: 14),
                     if (settings.denyRules.isEmpty)
                       Text(
                         'No custom rules yet.',
-                        style: SignalDesk.ui(
-                          size: 13,
-                          color: SignalDesk.dim,
-                        ),
+                        style: TextStyle(fontSize: 13, color: tertiary),
                       )
                     else
                       ...settings.denyRules.map((rule) {
@@ -247,12 +276,9 @@ class _SettingsPanelState extends State<SettingsPanel> {
                           padding: const EdgeInsets.only(bottom: 8),
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: SignalDesk.surface,
+                              color: fill,
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(
-                                color: SignalDesk.hairline,
-                                width: 0.5,
-                              ),
+                              border: Border.all(color: border, width: 0.5),
                             ),
                             child: Padding(
                               padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
@@ -265,17 +291,19 @@ class _SettingsPanelState extends State<SettingsPanel> {
                                       children: [
                                         Text(
                                           rule.pattern,
-                                          style: SignalDesk.mono(
-                                            size: 12,
-                                            color: SignalDesk.ink,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontFamily: 'Menlo',
+                                            color: label,
                                           ),
                                         ),
                                         const SizedBox(height: 2),
                                         Text(
                                           '→ [${rule.label}]',
-                                          style: SignalDesk.mono(
-                                            size: 11,
-                                            color: SignalDesk.signal,
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            fontFamily: 'Menlo',
+                                            color: primary,
                                           ),
                                         ),
                                       ],
@@ -283,7 +311,6 @@ class _SettingsPanelState extends State<SettingsPanel> {
                                   ),
                                   CupertinoSwitch(
                                     value: rule.enabled,
-                                    activeTrackColor: SignalDesk.signal,
                                     onChanged: (v) async {
                                       final next = settings.denyRules
                                           .map(
@@ -308,10 +335,10 @@ class _SettingsPanelState extends State<SettingsPanel> {
                                         ),
                                       );
                                     },
-                                    child: const Icon(
+                                    child: Icon(
                                       CupertinoIcons.trash,
                                       size: 16,
-                                      color: SignalDesk.danger,
+                                      color: danger,
                                     ),
                                   ),
                                 ],
@@ -320,6 +347,42 @@ class _SettingsPanelState extends State<SettingsPanel> {
                           ),
                         );
                       }),
+                    const SizedBox(height: 22),
+                    Text(
+                      'HISTORY',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.4,
+                        color: primary,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Remove every stored clip from this Mac.',
+                      style: TextStyle(fontSize: 13, color: secondary),
+                    ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: CupertinoButton(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 8,
+                        ),
+                        color: danger.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(6),
+                        onPressed: () => _confirmClearHistory(controller),
+                        child: Text(
+                          'Clear History',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: danger,
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -329,7 +392,11 @@ class _SettingsPanelState extends State<SettingsPanel> {
               child: Text(
                 'Esc to close · Menu bar → Settings…',
                 textAlign: TextAlign.center,
-                style: SignalDesk.mono(size: 10.5, color: SignalDesk.dim),
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontFamily: 'Menlo',
+                  color: tertiary,
+                ),
               ),
             ),
           ],
@@ -352,24 +419,33 @@ class _Field extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final fill = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+    final border = CupertinoColors.separator.resolveFrom(context);
+    final label = CupertinoColors.label.resolveFrom(context);
+    final placeholderColor =
+        CupertinoColors.placeholderText.resolveFrom(context);
+
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: SignalDesk.surface,
+        color: fill,
         borderRadius: BorderRadius.circular(6),
-        border: Border.all(color: SignalDesk.hairlineStrong, width: 0.5),
+        border: Border.all(color: border, width: 0.5),
       ),
       child: CupertinoTextField(
         controller: controller,
         placeholder: placeholder,
-        placeholderStyle: (mono
-                ? SignalDesk.mono(size: 12, color: SignalDesk.dim)
-                : SignalDesk.ui(size: 13, color: SignalDesk.dim)),
-        style: mono
-            ? SignalDesk.mono(size: 12, color: SignalDesk.ink)
-            : SignalDesk.ui(size: 13, color: SignalDesk.ink),
+        placeholderStyle: TextStyle(
+          fontSize: mono ? 12 : 13,
+          fontFamily: mono ? 'Menlo' : null,
+          color: placeholderColor,
+        ),
+        style: TextStyle(
+          fontSize: mono ? 12 : 13,
+          fontFamily: mono ? 'Menlo' : null,
+          color: label,
+        ),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
         decoration: const BoxDecoration(),
-        cursorColor: SignalDesk.signal,
       ),
     );
   }
@@ -390,13 +466,17 @@ class _HotkeyCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final label = CupertinoColors.label.resolveFrom(context);
+    final fill = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+    final border = CupertinoColors.separator.resolveFrom(context);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: SignalDesk.surface,
+          color: fill,
           borderRadius: BorderRadius.circular(6),
-          border: Border.all(color: SignalDesk.hairline, width: 0.5),
+          border: Border.all(color: border, width: 0.5),
         ),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
@@ -408,9 +488,10 @@ class _HotkeyCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       action.title,
-                      style: SignalDesk.ui(
-                        size: 14,
-                        weight: FontWeight.w500,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w500,
+                        color: label,
                       ),
                     ),
                   ),
@@ -423,7 +504,6 @@ class _HotkeyCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   CupertinoSwitch(
                     value: binding.enabled,
-                    activeTrackColor: SignalDesk.signal,
                     onChanged: (v) => onChanged(binding.copyWith(enabled: v)),
                   ),
                 ],
@@ -492,25 +572,31 @@ class _ModChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = CupertinoTheme.of(context).primaryColor;
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final bg = CupertinoColors.systemBackground.resolveFrom(context);
+    final border = CupertinoColors.separator.resolveFrom(context);
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 100),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: selected ? SignalDesk.signalWash : SignalDesk.panel,
+          color: selected ? primary.withValues(alpha: 0.12) : bg,
           borderRadius: BorderRadius.circular(4),
           border: Border.all(
-            color: selected ? SignalDesk.signal : SignalDesk.hairlineStrong,
+            color: selected ? primary : border,
             width: 0.5,
           ),
         ),
         child: Text(
           label,
-          style: SignalDesk.mono(
-            size: 12,
-            weight: FontWeight.w600,
-            color: selected ? SignalDesk.signal : SignalDesk.muted,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w600,
+            fontFamily: 'Menlo',
+            color: selected ? primary : secondary,
           ),
         ),
       ),

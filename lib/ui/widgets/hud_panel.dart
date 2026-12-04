@@ -1,8 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart';
 
-import '../theme/signal_desk.dart';
-
-/// Shared floating HUD chrome — fills the native window.
+/// Shared chrome that fills the native window with system background.
 class HudPanel extends StatelessWidget {
   const HudPanel({
     super.key,
@@ -23,10 +21,8 @@ class HudPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox.expand(
       child: ColoredBox(
-        color: SignalDesk.panel,
-        child: SignalAtmosphere(
-          child: Padding(padding: padding, child: child),
-        ),
+        color: CupertinoColors.systemBackground.resolveFrom(context),
+        child: Padding(padding: padding, child: child),
       ),
     );
   }
@@ -37,9 +33,9 @@ class HudDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ColoredBox(
-      color: SignalDesk.hairline,
-      child: SizedBox(height: 0.5, width: double.infinity),
+    return ColoredBox(
+      color: CupertinoColors.separator.resolveFrom(context),
+      child: const SizedBox(height: 0.5, width: double.infinity),
     );
   }
 }
@@ -56,21 +52,22 @@ class HudChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final primary = CupertinoTheme.of(context).primaryColor;
     late Color bg;
     late Color fg;
     switch (tone) {
       case HudChipTone.accent:
-        bg = SignalDesk.signalWash;
-        fg = SignalDesk.signal;
+        bg = primary.withValues(alpha: 0.12);
+        fg = primary;
       case HudChipTone.warning:
-        bg = SignalDesk.warning.withValues(alpha: 0.16);
-        fg = SignalDesk.warning;
+        bg = CupertinoColors.systemOrange.resolveFrom(context).withValues(alpha: 0.16);
+        fg = CupertinoColors.systemOrange.resolveFrom(context);
       case HudChipTone.success:
-        bg = SignalDesk.signalWash;
-        fg = SignalDesk.signal;
+        bg = CupertinoColors.systemGreen.resolveFrom(context).withValues(alpha: 0.12);
+        fg = CupertinoColors.systemGreen.resolveFrom(context);
       case HudChipTone.neutral:
-        bg = SignalDesk.surface;
-        fg = SignalDesk.muted;
+        bg = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+        fg = CupertinoColors.secondaryLabel.resolveFrom(context);
     }
 
     return Container(
@@ -85,7 +82,11 @@ class HudChip extends StatelessWidget {
       ),
       child: Text(
         label,
-        style: SignalDesk.caption(color: fg, weight: FontWeight.w600),
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: fg,
+        ),
       ),
     );
   }
