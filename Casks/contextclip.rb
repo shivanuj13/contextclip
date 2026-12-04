@@ -2,8 +2,8 @@
 # Copy this file into shivanuj13/homebrew-tap as Casks/contextclip.rb
 # and replace sha256 after each GitHub Release.
 cask "contextclip" do
-  version "1.2.0"
-  sha256 "3a4ab79bb3857e4abbae408bc137b2932118415d1b5c4c4d3e91180b14172735"
+  version "1.2.1"
+  sha256 "ac9189139532d9af7dabd07bca3e1a7c1537597e212e1bdab9d29c2e3f441ce5"
 
   url "https://github.com/shivanuj13/contextclip/releases/download/v#{version}/ContextClip-#{version}-macos.zip"
   name "ContextClip"
