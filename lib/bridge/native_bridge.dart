@@ -104,6 +104,11 @@ class NativeBridge {
     return ok ?? false;
   }
 
+  Future<bool> openAccessibilitySettings() async {
+    final ok = await _channel.invokeMethod<bool>('openAccessibilitySettings');
+    return ok ?? false;
+  }
+
   Future<String> getOrCreateDbKey() async {
     final key = await _channel.invokeMethod<String>('getOrCreateDbKey');
     return key ?? '';

@@ -69,9 +69,10 @@ class _AccessibilityOnboardingState extends State<AccessibilityOnboarding>
     setState(() {
       _checking = false;
       _statusHint =
-          'Still not detected. Quit ContextClip from the menu bar '
-          '(ContextClip → Quit), confirm only /Applications/ContextClip '
-          'is enabled under Accessibility, then reopen the app.';
+          'Still not detected — usual after a brew upgrade. '
+          'In Accessibility, remove every ContextClip row (−), then add '
+          '/Applications/ContextClip.app again, turn it ON, quit from the '
+          'menu bar, and reopen.';
     });
   }
 
@@ -178,25 +179,28 @@ class _AccessibilityOnboardingState extends State<AccessibilityOnboarding>
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        Text(
-                                          'Enable Accessibility',
-                                          style: TextStyle(
-                                            fontSize: 13,
-                                            fontWeight: FontWeight.w600,
-                                            color: label,
+                                          Text(
+                                            'Enable Accessibility',
+                                            style: TextStyle(
+                                              fontSize: 13,
+                                              fontWeight: FontWeight.w600,
+                                              color: label,
+                                            ),
                                           ),
-                                        ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          'System Settings → Privacy & Security → Accessibility\n'
-                                          'Enable ContextClip, then quit and reopen the app.',
-                                          style: TextStyle(
-                                            fontSize: 11.5,
-                                            fontFamily: 'Menlo',
-                                            color: secondary,
-                                            height: 1.4,
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            '1. Open Accessibility (button below)\n'
+                                            '2. Remove every ContextClip row (−)\n'
+                                            '3. Add /Applications/ContextClip.app and turn it ON\n'
+                                            '4. Quit from the menu bar, then reopen\n\n'
+                                            'macOS forgets this after each Homebrew upgrade.',
+                                            style: TextStyle(
+                                              fontSize: 11.5,
+                                              fontFamily: 'Menlo',
+                                              color: secondary,
+                                              height: 1.4,
+                                            ),
                                           ),
-                                        ),
                                       ],
                                     ),
                                   ),
@@ -235,7 +239,7 @@ class _AccessibilityOnboardingState extends State<AccessibilityOnboarding>
                         onPressed: () async {
                           await controller.requestAccessibility();
                         },
-                        child: const Text('Open Prompt'),
+                        child: const Text('Open Accessibility'),
                       ),
                       const SizedBox(width: 12),
                       CupertinoButton(

@@ -52,6 +52,9 @@ final class BridgeChannel {
       result(AXIsProcessTrusted())
     case "requestAccessibility":
       result(requestAccessibilityPrompt())
+    case "openAccessibilitySettings":
+      openAccessibilitySettings()
+      result(true)
     case "getOrCreateDbKey":
       result(getOrCreateDbKey())
     case "showPasteFeedback":
@@ -124,9 +127,24 @@ final class BridgeChannel {
   }
 
   private func requestAccessibilityPrompt() -> Bool {
+    // Always surface System Settings — after Homebrew upgrades the binary
+    // CDHash changes, so a stale "enabled" row never re-prompts.
+    openAccessibilitySettings()
     let promptKey = kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String
     let options = [promptKey: true] as CFDictionary
     return AXIsProcessTrustedWithOptions(options)
+  }
+
+  private func openAccessibilitySettings() {
+    let candidates = [
+      "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility",
+      "x-apple.systempreferences:com.apple.Settings.PrivacySecurity.extension?Privacy_Accessibility",
+    ]
+    for raw in candidates {
+      if let url = URL(string: raw), NSWorkspace.shared.open(url) {
+        return
+      }
+    }
   }
 
   private func getOrCreateDbKey() -> String {
